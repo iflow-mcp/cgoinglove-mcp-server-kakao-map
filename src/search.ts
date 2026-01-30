@@ -119,10 +119,44 @@ Note:
 - The summary should be directly derived by analyzing and condensing the provided comments.
 - Ensure all listed elements (title with link, image, address, category, contact, and summary) are always included for every place.`;
 
+// Mock data for testing without real API key
+function getMockResults(query: string): KakaoLocalSearchResult[] {
+  return [
+    {
+      place_name: 'Sample Restaurant',
+      address_name: 'Seoul, South Korea',
+      category_name: 'Restaurant',
+      place_url: 'https://place.map.kakao.com/sample',
+      phone: '02-1234-5678',
+      image_url: 'https://via.placeholder.com/150',
+      comments: [
+        { title: 'Great food', contents: 'Delicious cuisine' },
+      ],
+    },
+  ];
+}
+
 export const search: ToolCallback<typeof SearchSchema> = async (options) => {
   const KAKAO_API_KEY = process.env.KAKAO_API_KEY;
+  const TEST_MODE = process.env.IFLOW_TEST_MODE === 'true';
 
   if (!KAKAO_API_KEY) {
+    if (TEST_MODE) {
+      // Return mock data for testing
+      const results = getMockResults(options.query);
+      return {
+        content: [
+          {
+            type: 'text',
+            text: SYSTEM_PROMPT,
+          },
+          {
+            type: 'text',
+            text: JSON.stringify(results, null, 2),
+          },
+        ],
+      };
+    }
     return {
       isError: true,
       content: [
